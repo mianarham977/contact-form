@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+
+    <title>Contact Us</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: lightgrey;
+        padding: 20px;
+      } /* Set font for easy reading, light background to highlight content,and padding around page*/
+
+      .card {
+        background: white;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 18px;
+
+        border: 1px solid grey;
+
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      } /*centered white card with padding, border, and shadow for area ofform*/
+
+      h1 {
+        margin: 0 0 12px 0;
+        font-size: 20px;
+      } /* Heading spacing and size for clear reading */
+      label {
+        display: block;
+        margin: 10px 0 4px;
+        font-size: 14px;
+      } /* Block labels with spacing and easy to see font size*/
+
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      textarea,
+      select {
+        width: 100%;
+        padding: 8px;
+        box-sizing: border-box;
+        border: 1px solid grey;
+        border-radius: 3px;
+        font-size: 14px;
+      } /* Style inputs, textarea, and select to fill width with padding, border, and rounded corners*/
+
+      textarea {
+        min-height: 90px;
+        resize: vertical;
+      } /*  Message box has min height and can resize vertically*/
+      .row {
+        margin-bottom: 8px;
+      } /* Space between each form row for clarity */
+
+      .radio-group {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-top: 6px;
+      } /* Arrange radiobuttons horizontally with space and vertical align  */
+      .buttons {
+        margin-top: 12px;
+        display: flex;
+        gap: 8px;
+      } /* Space submit and preview buttons horizontally*/
+      button {
+        padding: 8px 12px;
+        border: 1px solid grey;
+        background: lightgrey;
+        cursor: pointer;
+        border-radius: 3px;
+      } /* Default button stylingwith padding,border, and hover pointer*/
+      button.primary {
+        background: blue;
+        color: white;
+        border-color: darkblue;
+      } /*   Highlight submit button withcolor contrast*/
+      .error {
+        color: red;
+        font-size: 13px;
+        margin-top: 4px;
+      } /* Style error messages in redunder fields */
+
+      .preview-box {
+        border: 1px dashed grey;
+        padding: 10px;
+        margin-top: 14px;
+        background: whitesmoke;
+      } /* Preview box with dashedborder, padding,light background, and spacingabove form    */
+      .preview-box div {
+        white-space: pre-wrap;
+      }
+      .small {
+        font-size: 13px;
+        color: darkgrey;
+      } /* Smaller font for notes or hints */
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Contact Us</h1>
+      <!--  Main heading for the form -->
+
+      <form
+        id="mainForm"
+        method="post"
+        action="https://httpbin.org/post"
+        novalidate
+      >
+        <div class="row">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" />
+          <div id="err-name" class="error" aria-live="polite"></div>
+        </div>
+        <div class="row">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" />
+          <div id="err-email" class="error" aria-live="polite"></div>
+        </div>
+        <div class="row">
+          <label for="phone">Phone Number</label>
+          <input id="phone" name="phone" type="tel" maxlength="14" />
+          <div id="err-phone" class="error" aria-live="polite"></div>
+        </div>
+        <div class="row">
+          <label for="message">Message</label>
+          <textarea id="message" name="message"></textarea>
+          <div id="err-message" class="error" aria-live="polite"></div>
+        </div>
+
+        <div class="row">
+          <label>Preferred Contact Method</label>
+          <div class="radio-group">
+            <label
+              ><input type="radio" name="contactMethod" value="Email" />
+              Email</label
+            >
+            <label
+              ><input type="radio" name="contactMethod" value="Phone" />
+              Phone</label
+            >
+            <label
+              ><input type="radio" name="contactMethod" value="Both" />
+              Both</label
+            >
+          </div>
+          <div id="err-contactMethod" class="error" aria-live="polite"></div>
+        </div>
+        <div class="row">
+          <label for="inquiry">Inquiry Type</label>
+          <select id="inquiry" name="inquiry">
+            <option value="">Select an option</option>
+            <option value="General Inquiry">General Inquiry</option>
+            <option value="Support Request">Support Request</option>
+            <option value="Feedback">Feedback</option>
+          </select>
+          <div id="err-inquiry" class="error" aria-live="polite"></div>
+        </div>
+        <div class="buttons">
+          <button type="button" id="previewBtn">Preview</button>
+          <button type="submit" class="primary">Submit</button>
+        </div>
+      </form>
+      <!-- All forminputs, radio buttons,& dropdown are grouped with error divs to display validation messages and allow user interaction -->
+
+      <form id="previewGetForm" method="get" action="" style="display: none">
+        <input type="hidden" name="preview" value="1" />
+        <input type="hidden" name="name" />
+        <input type="hidden" name="email" />
+        <input type="hidden" name="phone" />
+        <input type="hidden" name="message" />
+        <input type="hidden" name="contactMethod" />
+        <input type="hidden" name="inquiry" />
+      </form>
+      <!--   Hidden form used to pass data for preview, so pagecan reload and show preview -->
+
+      <div id="previewArea" class="preview-box" style="display: none">
+        <strong>Preview</strong>
+        <div id="previewContent" style="margin-top: 8px"></div>
+      </div>
+    </div>
+
+    <script>
+      function isEmailValid(email) {
+        const atIndex = email.indexOf("@");
+        const dotIndex = email.lastIndexOf(".");
+        return (
+          atIndex > 0 && dotIndex > atIndex + 1 && dotIndex < email.length - 1
+        );
+      } /* Checks that email has @ and . in correctorder to ensure basic validity  */
+
+      function onlyTenDigits(phone) {
+        var digits = phone.replace(/\D/g, "");
+        return digits.length === 10;
+      } /* Ensures phone contains exactly 10 digits by removing all non-digit chars */
+
+      function showError(id, message) {
+        document.getElementById(id).textContent = message || "";
+      } /* Shows or clears error message for a field by updating text content */
+
+      function validateAll() {
+        var ok = true;
+
+        var name = document.getElementById("name").value.trim();
+        var email = document.getElementById("email").value.trim();
+        var phone = document.getElementById("phone").value.trim();
+        var message = document.getElementById("message").value.trim();
+        var inquiry = document.getElementById("inquiry").value;
+
+        var contactMethod = document.querySelector(
+          'input[name="contactMethod"]:checked',
+        );
+
+        showError("err-name", "");
+        showError("err-email", "");
+        showError("err-phone", "");
+        showError("err-message", "");
+        showError("err-inquiry", "");
+
+        showError("err-contactMethod", "");
+
+        if (!name) {
+          showError("err-name", "Please enter your name.");
+          ok = false;
+        }
+
+        if (!email) {
+          showError("err-email", "Please enter your email.");
+          ok = false;
+        } else if (!isEmailValid(email)) {
+          showError("err-email", "Email format is not valid.");
+          ok = false;
+        }
+        if (!phone) {
+          showError("err-phone", "Please enter your phone number.");
+          ok = false;
+        } else if (!onlyTenDigits(phone)) {
+          showError("err-phone", "Phone must contain exactly 10 digits.");
+          ok = false;
+        }
+        if (!message) {
+          showError("err-message", "Please write a message.");
+          ok = false;
+        }
+        if (!contactMethod) {
+          showError("err-contactMethod", "Select a preferred contact method.");
+          ok = false;
+        }
+
+        if (!inquiry) {
+          showError("err-inquiry", "Choose an inquiry type.");
+          ok = false;
+        }
+
+        return ok;
+      } /* Validates all form fields, shows errors ifinvalid,& returns true if everything is correct */
+
+      document
+        .getElementById("mainForm")
+        .addEventListener("submit", function (e) {
+          if (!validateAll()) e.preventDefault();
+        }); /* Prevents form submission if any validation fails*/
+
+      document
+        .getElementById("previewBtn")
+        .addEventListener("click", function () {
+          if (!validateAll()) return;
+
+          var getForm = document.getElementById("previewGetForm");
+          getForm.elements["name"].value = document
+            .getElementById("name")
+            .value.trim();
+          getForm.elements["email"].value = document
+            .getElementById("email")
+            .value.trim();
+          getForm.elements["phone"].value = document
+            .getElementById("phone")
+            .value.trim();
+          getForm.elements["message"].value = document
+            .getElementById("message")
+            .value.trim();
+          var cm = document.querySelector(
+            'input[name="contactMethod"]:checked',
+          );
+
+          getForm.elements["contactMethod"].value = cm ? cm.value : "";
+          getForm.elements["inquiry"].value =
+            document.getElementById("inquiry").value;
+          getForm.submit();
+        }); /* Fills hidden form with current values andsubmits it to reload page for preview */
+
+      function showPreviewFromUrl() {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get("preview") === "1") {
+          var previewContent = document.getElementById("previewContent");
+          previewContent.textContent =
+            "Name: " +
+            (params.get("name") || "") +
+            "\n" +
+            "Email: " +
+            (params.get("email") || "") +
+            "\n" +
+            "Phone: " +
+            (params.get("phone") || "") +
+            "\n" +
+            "Message:\n" +
+            (params.get("message") || "") +
+            "\n" +
+            "Preferred Contact: " +
+            (params.get("contactMethod") || "") +
+            "\n" +
+            "Inquiry Type: " +
+            (params.get("inquiry") || "");
+          document.getElementById("previewArea").style.display = "block";
+
+          if (params.get("name"))
+            document.getElementById("name").value = params.get("name");
+          if (params.get("email"))
+            document.getElementById("email").value = params.get("email");
+          if (params.get("phone"))
+            document.getElementById("phone").value = params.get("phone");
+          if (params.get("message"))
+            document.getElementById("message").value = params.get("message");
+          if (params.get("inquiry"))
+            document.getElementById("inquiry").value = params.get("inquiry");
+
+          var cmVal = params.get("contactMethod");
+          if (cmVal) {
+            var radio = document.querySelector(
+              'input[name="contactMethod"][value="' + cmVal + '"]',
+            );
+            if (radio) radio.checked = true;
+          }
+        }
+      } /* Reads URL parameters to populate preview areaand prefill form for editing */
+
+      showPreviewFromUrl(); /* Run preview function when page loads */
+    </script>
+  </body>
+</html>
